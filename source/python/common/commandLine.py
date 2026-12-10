@@ -10,6 +10,10 @@ import common.sysUtils
 
 
 def parseCommonOptions(parser):
+    # Prim & display names can be any Unicode, which Windows can't encode in its ANSI code page when stdout is redirected
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
     stagePath = common.sysUtils.getDefaultStagePath(".usdc")
 
     parser.add_argument("-a", "--usda", action="store_true", help="Output a text stage rather than binary")

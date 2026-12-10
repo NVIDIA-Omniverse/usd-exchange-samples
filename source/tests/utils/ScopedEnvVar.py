@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (c) 2024-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-FileCopyrightText: Copyright (c) 2024-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 
@@ -18,7 +18,7 @@ class ScopedEnvVar:
         Args:
             envVar (str): The environment variable to set
             value (str): The value for the environment variable
-            platforms (list[str]): A list of platforms from platform.system() where the env var will be set and restored ("Linux", "Windows")
+            platforms (list[str]): A list of platforms from platform.system() where the env var will be set and restored ("Linux", "Windows", "Darwin")
         """
         self.platforms = platforms
         if platform.system() in self.platforms:

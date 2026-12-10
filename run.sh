@@ -4,8 +4,14 @@ set -e
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-export PLATFORM="linux-$(uname -m)"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    export PLATFORM="macos-universal"
+else
+    export PLATFORM="linux-$(uname -m)"
+fi
 export RUNTIME_DIR="${SCRIPT_DIR}/_install/${PLATFORM}/${USDEX_SAMPLES_CONFIG:-release}"
+# on macOS the samples find their libraries through their rpaths, as System Integrity Protection removes
+# DYLD_LIBRARY_PATH from scripts
 export LD_LIBRARY_PATH="${RUNTIME_DIR}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 pushd "$SCRIPT_DIR" > /dev/null
 

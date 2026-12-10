@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: MIT
 #
 
+import dataclasses
 import os
 import re
+import sys
 
+import common.sysUtils
 import usd_validation_nvidia
 from pxr import Ar, Sdr
 from usd_validation_nvidia import ValidationArgsExec, create_validation_parser
@@ -24,14 +27,22 @@ mdlSdrComplianceIssuePredicate = usd_validation_nvidia.IssuePredicates.And(
 )
 
 
-class SamplesValidationArgsExec(ValidationArgsExec):
+class SamplesValidationEngine(usd_validation_nvidia.ValidationEngine):
 
+    # the engine's predicate filters the results, so the MDL issues count towards neither the report nor the exit status
     @property
     def predicate(self):
         return usd_validation_nvidia.IssuePredicates.And(
             super().predicate,
             usd_validation_nvidia.IssuePredicates.Not(mdlSdrComplianceIssuePredicate),
         )
+
+
+class SamplesValidationArgsExec(ValidationArgsExec):
+
+    def _create_engine(self):
+        engine = super()._create_engine()
+        return SamplesValidationEngine(**{field.name: getattr(engine, field.name) for field in dataclasses.fields(engine) if field.init})
 
 
 def getCoreMaterialsPath():
@@ -42,6 +53,9 @@ def getCoreMaterialsPath():
 
 
 def main():
+    # Register the sample schemas, so that stages using them validate
+    common.sysUtils.registerSampleSchemas()
+
     # Define the search path that allows "OmniPBR.mdl" and "OmniGlass.mdl" to resolve
     searchPaths = [getCoreMaterialsPath()]
 
@@ -52,7 +66,8 @@ def main():
     with Ar.ResolverContextBinder(resolverContext):
         parser = create_validation_parser()
         args = SamplesValidationArgsExec(parser.parse_args())
-        args.run_validation()
+        if not args.run_validation():
+            sys.exit(1)
 
 
 if __name__ == "__main__":

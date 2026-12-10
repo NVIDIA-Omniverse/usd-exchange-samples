@@ -11,7 +11,6 @@ import utils.BaseTestCase as BaseTestCaseModule
 import utils.fileFormat
 import utils.shell
 from pxr import Gf, Usd, UsdGeom
-from utils.ScopedEnvVar import ScopedEnvVar
 
 
 class SetDisplayNamesTestCase(BaseTestCaseModule.BaseTestCase):

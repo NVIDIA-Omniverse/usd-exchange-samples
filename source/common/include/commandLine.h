@@ -50,7 +50,7 @@ Args parseCommonOptions(int argc, char* argv[], const char* sampleName, const ch
     options.add_options()
         ("a,usda", "Output a text stage rather than binary", cxxopts::value<bool>()->default_value("false"))
         ("h,help", "Print usage")
-        ("p,path", "Alternate destination stage path", cxxopts::value<std::string>()->default_value(args.stagePath))
+        ("p,path", "Alternate destination stage path", cxxopts::value<std::string>())
         ("z,usdz", "Package the output stage as USDZ", cxxopts::value<bool>()->default_value("false"))
         ;
     // clang-format on

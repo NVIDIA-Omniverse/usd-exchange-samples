@@ -32,7 +32,7 @@ class AssetValidatorTestCase(unittest.TestCase):
             # Run this twice to make sure that "--no-fix" is default behavior
             for i in range(2):
                 return_code, output = utils.shell.run_shell_script("validate_usd", stagePath)
-                self.assertEqual(return_code, 0, output)
+                self.assertEqual(return_code, 1, output)
                 foundError = False
                 for line in output.splitlines():
                     if line.lower().startswith("error"):

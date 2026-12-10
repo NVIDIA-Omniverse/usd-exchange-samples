@@ -1,0 +1,58 @@
+#usda 1.0
+(
+    subLayers = [
+        @usdGeom/schema.usda@
+    ]
+)
+
+over "GLOBAL" (
+    customData = {
+        string libraryName = "example"
+        bool skipCodeGeneration = true
+        bool usdexGenerateBinarylessAPI = true
+        string usdexLicenseHeader = """SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT"""
+    }
+)
+{
+}
+
+class "ExampleSensorAPI" (
+    inherits = </APISchemaBase>
+    doc = "Describes a sensor mounted on a prim."
+    customData = {
+        token apiSchemaType = "singleApply"
+        string className = "SensorAPI"
+    }
+)
+{
+    token example:sensor:kind = "camera" (
+        allowedTokens = ["camera", "lidar", "radar"]
+        doc = "The kind of sensor."
+        customData = {
+            string apiName = "kind"
+        }
+    )
+    float example:sensor:range = 10 (
+        doc = "The maximum sensing distance, in stage units."
+        customData = {
+            string apiName = "range"
+        }
+    )
+}
+
+class ExampleSensorRig "ExampleSensorRig" (
+    inherits = </Xform>
+    doc = "A transformable group of sensors."
+    customData = {
+        string className = "SensorRig"
+    }
+)
+{
+    rel example:rig:sensors (
+        doc = "The sensors in this rig."
+        customData = {
+            string apiName = "sensors"
+        }
+    )
+}

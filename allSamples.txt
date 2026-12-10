@@ -12,3 +12,5 @@ createPhysics
 createSkeleton
 setDisplayNames
 setSemantics
+useCodelessSchema
+useBinarylessSchema

@@ -11,13 +11,21 @@ project(usd-exchange-samples CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# emit the sample executables into bin/ (beside the assembled runtime DLLs on Windows); on Linux they self-locate
-# the sibling lib/ via the $ORIGIN/../lib rpath
+# emit the sample executables into bin/ (beside the assembled runtime DLLs on Windows); on Linux & macOS they
+# self-locate the sibling lib/ via the $ORIGIN/../lib (@loader_path/../lib) rpath
 set(USDEX_SAMPLES_RUNTIME_DIR "${CMAKE_BINARY_DIR}" CACHE PATH "Root directory the sample runtime is assembled into")
 # The empty generator expression prevents multi-config generators from appending Debug/Release after bin.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${USDEX_SAMPLES_RUNTIME_DIR}/bin$<0:>")
 set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
-set(CMAKE_INSTALL_RPATH "$ORIGIN;$ORIGIN/../lib")
+if(APPLE)
+    # there's no assembled runtime on macOS, so also add the directories of the SDK & OpenUSD libraries the samples
+    # link (after lib/, which still wins when present). System Integrity Protection removes DYLD_LIBRARY_PATH from
+    # scripts such as run.sh, so the rpath is how the samples find them.
+    set(CMAKE_INSTALL_RPATH "@loader_path;@loader_path/../lib")
+    set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
+else()
+    set(CMAKE_INSTALL_RPATH "$ORIGIN;$ORIGIN/../lib")
+endif()
 
 find_package(usdex REQUIRED)
 find_path(SAMPLES_CXXOPTS_INCLUDE_DIR cxxopts.hpp REQUIRED)  # header-only CLI parser
@@ -34,6 +42,8 @@ foreach(_sample ${_samples})
     file(GLOB _srcs CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/source/${_sample}/*.cpp")
     add_executable(${_sample} ${_srcs})
     target_include_directories(${_sample} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/source/common/include")
+    # the headers generated for the binaryless sample schemas, included by their schema directory's name
+    target_include_directories(${_sample} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/resources/Schemas")
     # keep third-party headers SYSTEM so their warnings never surface in the samples build
     target_include_directories(${_sample} SYSTEM PRIVATE "${SAMPLES_CXXOPTS_INCLUDE_DIR}")
     target_link_libraries(${_sample} PRIVATE usdex::core usdex::rtx)

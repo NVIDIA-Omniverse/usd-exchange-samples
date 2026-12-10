@@ -58,6 +58,8 @@ user.repo.toml
 !/resources/
 !/resources/*
 !/resources/**/*
+# except the bytecode of the sample schemas' Python packages
+/resources/**/__pycache__/
 
 # python logging file
 pyLogging.log

@@ -16,6 +16,8 @@ These samples demonstrate some key concepts for writing OpenUSD converters. The 
 - [`createSkeleton`](./source/createSkeleton/README.md)
 - [`setDisplayNames`](./source/setDisplayNames/README.md)
 - [`setSemantics`](./source/setSemantics/README.md)
+- [`useCodelessSchema`](./source/useCodelessSchema/README.md)
+- [`useBinarylessSchema`](./source/useBinarylessSchema/README.md)
 
 ## How to Build and Run Samples
 
@@ -145,12 +147,31 @@ Install python-certifi-win32 which allows the windows certificate store to be us
 tools\packman\python.bat -m pip install python-certifi-win32 --trusted-host pypi.org --trusted-host files.pythonhosted.org
 ```
 
+### macOS (not officially supported)
+
+No OpenUSD Exchange SDK packages or wheels are published for macOS, so `build.sh` doesn't work there. Instead, [build the SDK from source](https://docs.omniverse.nvidia.com/usd/code-docs/usd-exchange-sdk/latest/docs/deployments.html) against your own OpenUSD, then build the samples against that SDK with CMake:
+
+```bash
+# link your SDK build (by its package name in deps/target-deps.packman.xml), then pull the MDL core materials
+./repo.sh source link usd-exchange_usd_26.08_py_3.12 <sdk-install-prefix>
+tools/packman/packman pull deps/target-deps.packman.xml -p macos-universal -t config=release -t platform_target_abi=macos-universal
+
+cmake -S . -B _build/cmake/macos-universal/release -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH=<sdk-install-prefix> \
+    -DUSDEX_USD_ROOT=<openusd-root> -DUSDEX_TBB_ROOT=<onetbb-root> -DUSDEX_PYTHON_ROOT=<python-root> \
+    -DSAMPLES_CXXOPTS_INCLUDE_DIR=<cxxopts-include-dir> \
+    -DUSDEX_SAMPLES_RUNTIME_DIR=$PWD/_install/macos-universal/release
+cmake --build _build/cmake/macos-universal/release
+```
+
+The C++ samples find the SDK and OpenUSD libraries through their rpaths, so `./run.sh` works without setting `DYLD_LIBRARY_PATH`. For the Python samples, `tools/wheel/test.sh` and `validate_usd.sh`, use a Python with `usd-validation-nvidia` installed and the SDK's and OpenUSD's Python modules on `PYTHONPATH`. On macOS these scripts use the active `python3` rather than building a virtual environment with the wheel.
+
 ### Running All Samples Together
 
 The samples are intended to be run sequentially and will build up the USD stage that is originally created in the [`createStage`](./source/createStage/README.md) sample.  The can also be run independently and will either open or create a stage depending on whether it exists.  To run all of the samples sequentially with one command, type this in the command line after building:
 
 ```
-Linux:
+Linux & macOS:
 ./run.sh all
 python3 source/python/all.py
 

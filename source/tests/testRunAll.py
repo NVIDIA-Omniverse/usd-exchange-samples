@@ -36,28 +36,27 @@ class RunAllTestCase(unittest.TestCase):
                 self._checkStage(stagePath)
 
     def testRunAllCppMissingExecutable(self):
-        with ScopedEnvVar("USDEX_SAMPLES_CONFIG", "missing-test-config", ["Windows", "Linux"]):
+        with ScopedEnvVar("USDEX_SAMPLES_CONFIG", "missing-test-config", ["Windows", "Linux", "Darwin"]):
             return_code, output = utils.shell.run_shell_script("run", "all")
         self.assertEqual(return_code, 3, output)
         self.assertIn("missing-test-config", output)
         self.assertNotIn("=== All samples completed ===", output)
 
     def testRunAllPython(self):
-        with ScopedEnvVar("PYTHONIOENCODING", "utf-8", ["Windows"]):
-            pySampleBaseDir = "source/python/"
-            if "-e" in sys.argv and "keep" in sys.argv:
-                stagePath = common.sysUtils.getDefaultStagePath(".python.usda")
-                print(f"\nStage output to {stagePath}")
+        pySampleBaseDir = "source/python/"
+        if "-e" in sys.argv and "keep" in sys.argv:
+            stagePath = common.sysUtils.getDefaultStagePath(".python.usda")
+            print(f"\nStage output to {stagePath}")
+            return_code, output = utils.shell.run_shell_script("python", f"{pySampleBaseDir}all.py", "-p", stagePath)
+            self.assertEqual(return_code, 0, output)
+            self._checkStage(stagePath)
+        else:
+            with tempfile.TemporaryDirectory() as tempDirStr:
+                tempDir = pathlib.Path(tempDirStr)
+                stagePath = pathlib.Path(tempDir / "test_stage.usdc").as_posix()
                 return_code, output = utils.shell.run_shell_script("python", f"{pySampleBaseDir}all.py", "-p", stagePath)
                 self.assertEqual(return_code, 0, output)
                 self._checkStage(stagePath)
-            else:
-                with tempfile.TemporaryDirectory() as tempDirStr:
-                    tempDir = pathlib.Path(tempDirStr)
-                    stagePath = pathlib.Path(tempDir / "test_stage.usdc").as_posix()
-                    return_code, output = utils.shell.run_shell_script("python", f"{pySampleBaseDir}all.py", "-p", stagePath)
-                    self.assertEqual(return_code, 0, output)
-                    self._checkStage(stagePath)
 
     def testRunAllPythonFailure(self):
         samples = common.sysUtils.getAllSamples()

@@ -15,6 +15,8 @@
 #include <pxr/base/arch/fileSystem.h>
 #endif
 #include <pxr/base/arch/systemInfo.h>
+#include <pxr/base/plug/registry.h>
+#include <pxr/base/tf/pathUtils.h>
 #include <pxr/base/tf/stringUtils.h>
 
 #include <filesystem>
@@ -81,6 +83,19 @@ std::string copyTextureToStagePath(const std::string& stagePath, const std::stri
         std::cout << "Error copying file: " << ec.message() << std::endl;
     }
     return pxr::TfStringPrintf("./%s/%s", texturesSubDir.c_str(), textureFile.c_str());
+}
+
+//! Registers the OpenUSD plugins of the sample schemas
+//!
+//! The samples have codeless schemas in the /resources/Schemas directory, each generated from its schema.usda by usdexGenSchema.
+//! Their plugins must be registered before any stage that uses them is opened or created.
+void registerSampleSchemas()
+{
+    std::string schemasDir(
+        pxr::TfAbsPath(pxr::TfStringPrintf("%s../../../../resources/Schemas", pxr::TfGetPathName(pxr::ArchGetExecutablePath()).c_str()))
+    );
+    // Plug requires an absolute path, and the trailing "*/" registers the plugInfo.json of every schema directory
+    pxr::PlugRegistry::GetInstance().RegisterPlugins(schemasDir + "/*/");
 }
 
 } // namespace samples

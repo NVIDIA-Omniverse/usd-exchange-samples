@@ -58,6 +58,6 @@ Usage:
 
   -a, --usda          Output a text stage rather than binary
   -h, --help          Print usage
-  -p, --path arg      Alternate destination stage path (default: c:/Users/username/AppData/Local/Temp/usdex/sample.usdc)
+  -p, --path arg      Alternate destination stage path
   -z, --usdz          Package the output stage as USDZ
 ```

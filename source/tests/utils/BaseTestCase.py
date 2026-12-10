@@ -12,7 +12,6 @@ import usdex.test
 import utils.fileFormat
 import utils.shell
 from pxr import Ar
-from utils.ScopedEnvVar import ScopedEnvVar
 
 from source.validateUsd.validateUsdBootstrap import getCoreMaterialsPath
 
@@ -87,16 +86,10 @@ class BaseTestCase(usdex.test.TestCase):
         self.checkUsdzOutput("run", self.sampleName)
 
     def testPython(self):
-        # Set PYTHONIOENCODING because subprocess.run() isn't giving a good default code page for the rocket glyph to print
-        with ScopedEnvVar("PYTHONIOENCODING", "utf-8", ["Windows"]):
-            self.runSampleOptions("python", f"source/python/{self.sampleName}.py")
+        self.runSampleOptions("python", f"source/python/{self.sampleName}.py")
 
     def testPythonUsdz(self):
-        # Set PYTHONIOENCODING because subprocess.run() isn't giving a good default code page for the rocket glyph to print
-        with ScopedEnvVar("PYTHONIOENCODING", "utf-8", ["Windows"]):
-            self.checkUsdzOutput("python", f"source/python/{self.sampleName}.py")
+        self.checkUsdzOutput("python", f"source/python/{self.sampleName}.py")
 
     def testCompareText(self):
-        # Set PYTHONIOENCODING because subprocess.run() isn't giving a good default code page for the rocket glyph to print
-        with ScopedEnvVar("PYTHONIOENCODING", "utf-8", ["Windows"]):
-            self.compareTextOutput(self.sampleName, f"source/python/{self.sampleName}.py")
+        self.compareTextOutput(self.sampleName, f"source/python/{self.sampleName}.py")
